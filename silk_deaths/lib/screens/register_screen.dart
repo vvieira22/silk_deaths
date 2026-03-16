@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:silk_deaths/enums/auth_status.dart';
+import '../l10n/app_localizations.dart';
 import '../models/User.dart';
 import '../services/auth/auth_local.dart';
 import '../theme/app_colors.dart';
@@ -52,7 +53,7 @@ class RegisterScreen extends StatelessWidget {
                           controller: _nomeControler,
                           style: defaultInputTextSyle,
                           decoration: buildDarkInputDecoration(
-                            label: "Nome Completo",
+                            label: AppLocalizations.of(context)!.fullName,
                           ),
                           validator: (value) {
                             if (value == null || value.trim().isEmpty) {return 'Digite seu nome completo';}
@@ -109,62 +110,79 @@ class RegisterScreen extends StatelessWidget {
                         const SizedBox(height: 16),
 
                         // BOTÃO COM VALIDAÇÃO AUTOMÁTICA
-                        ElevatedButton(
-                          onPressed: () {
-                            // 1. VALIDA TUDO COM O FORM
-                            if (_formKey.currentState!.validate()) {
-                              // 2. SÓ ENTRA AQUI SE TUDO ESTIVER OK
-                              _authLocal
-                                  .registerUser(
-                                User(
-                                  name: _nomeControler.text.trim(),
-                                  email: _emailControler.text.trim(),
-                                  password: _passwordControler.text,
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            ElevatedButton(
+                              onPressed: () {
+                                Navigator.pop(context);
+                              },
+                              style: ElevatedButton.styleFrom(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 42,
+                                    vertical: 12,
                                 ),
-                              )
-                                  .then((AuthStatus response) {
-                                if (!response.isSuccess) {
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    SnackBar(
-                                      content: Text(response.message),
-                                      backgroundColor: Colors.red,
-                                    ),
-                                  );
-                                } else {
-                                  showDialog(
-                                    context: context,
-                                    builder: (context) => AlertDialog(
-                                      title: const Text("Sucesso!"),
-                                      content: const Text("Faça login para continuar"),
-                                      actions: [
-                                        TextButton(
-                                          onPressed: () {
-                                            _formKey.currentState?.reset();
-                                            _nomeControler.clear();
-                                            _emailControler.clear();
-                                            _passwordControler.clear();
-                                            _confirmpasswordControler.clear();
-                                            // Remove o foco de qualquer campo de texto
-                                            FocusScope.of(context).unfocus();
-                                            Navigator.pop(context);
-                                          },
-                                          child: const Text("OK"),
-                                        ),
-                                      ],
-                                    ),
-                                  );
-                                }
-                              });
-                            }
-                            // Se não validar → mostra erros automaticamente
-                          },
-                          style: ElevatedButton.styleFrom(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 42,
-                              vertical: 12,
+                              ),
+                              child: const Text("Voltar"),
                             ),
-                          ),
-                          child: const Text("Cadastrar"),
+                            const SizedBox(width: 16),
+                            ElevatedButton(
+                              onPressed: () {
+                                // 1. VALIDA TUDO COM O FORM
+                                if (_formKey.currentState!.validate()) {
+                                  // 2. SÓ ENTRA AQUI SE TUDO ESTIVER OK
+                                  _authLocal
+                                      .registerUser(
+                                    User(
+                                      name: _nomeControler.text.trim(),
+                                      email: _emailControler.text.trim(),
+                                      password: _passwordControler.text,
+                                    ),
+                                  )
+                                      .then((AuthStatus response) {
+                                    if (!response.isSuccess) {
+                                      ScaffoldMessenger.of(context).showSnackBar(
+                                        SnackBar(
+                                          content: Text(response.message),
+                                          backgroundColor: Colors.red,
+                                        ),
+                                      );
+                                    } else {
+                                      showDialog(
+                                        context: context,
+                                        builder: (context) => AlertDialog(
+                                          title: const Text("Sucesso!"),
+                                          content: const Text("Faça login para continuar"),
+                                          actions: [
+                                            TextButton(
+                                              onPressed: () {
+                                                _formKey.currentState?.reset();
+                                                _nomeControler.clear();
+                                                _emailControler.clear();
+                                                _passwordControler.clear();
+                                                _confirmpasswordControler.clear();
+                                                // Remove o foco de qualquer campo de texto
+                                                FocusScope.of(context).unfocus();
+                                                Navigator.pop(context);
+                                              },
+                                              child: const Text("OK"),
+                                            ),
+                                          ],
+                                        ),
+                                      );
+                                    }
+                                  });
+                                }
+                              },
+                              style: ElevatedButton.styleFrom(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 42,
+                                  vertical: 12,
+                                ),
+                              ),
+                              child: const Text("Cadastrar"),
+                            ),
+                          ],
                         ),
                       ],
                     ),
